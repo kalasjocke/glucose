@@ -24,6 +24,26 @@ This builds into `./build`, quits any running copy and opens the new build. You
 can also open `Glucose.xcodeproj` in Xcode and press Run. The app has no Dock
 icon.
 
+## Install
+
+To keep Glucose running and start it at login:
+
+```sh
+make cert
+make install
+```
+
+`make cert` creates a self-signed code signing certificate named `glucose` in
+the login keychain, and does nothing when it exists. Signing every build with
+it keeps Glucose's access to its Keychain item, so macOS asks for the password
+only once instead of after every rebuild.
+
+`make install` builds a Release copy, signs it, installs it to
+`~/Applications/Glucose.app` and starts it with the launchd agent
+`~/Library/LaunchAgents/local.glucose.plist`. It quits any copy started with
+`make run`. Run it again to update. `make uninstall` stops the agent and
+removes the app.
+
 ## Setup
 
 1. Click the menu bar item and choose **Open Settings…**
