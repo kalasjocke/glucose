@@ -12,9 +12,6 @@ final class GlucoseStore {
     var region: DexcomRegion {
         didSet { Task { await client.setRegion(region); UserDefaults.standard.set(region.rawValue, forKey: "region") } }
     }
-    var pollMinutes: Int {
-        didSet { UserDefaults.standard.set(pollMinutes, forKey: "pollMinutes") }
-    }
     var hasCredentials: Bool
     var accountName: String
 
@@ -25,16 +22,8 @@ final class GlucoseStore {
     init() {
         let savedRegion = (UserDefaults.standard.string(forKey: "region")
             .flatMap(DexcomRegion.init(rawValue:))) ?? .ous
-        // One-time migration: an earlier build defaulted to 5-minute polling.
-        let migrationKey = "didMigrateTo1MinPollV1"
-        if !UserDefaults.standard.bool(forKey: migrationKey) {
-            UserDefaults.standard.removeObject(forKey: "pollMinutes")
-            UserDefaults.standard.set(true, forKey: migrationKey)
-        }
-        let savedPoll = UserDefaults.standard.object(forKey: "pollMinutes") as? Int ?? 1
         let creds = KeychainStore.read()
         self.region = savedRegion
-        self.pollMinutes = savedPoll
         self.hasCredentials = creds != nil
         self.accountName = creds?.account ?? ""
         self.client = DexcomShareClient(region: savedRegion, credentials: creds)
@@ -51,6 +40,8 @@ final class GlucoseStore {
     /// imminent. Dexcom samples every 5 minutes (300s); we open the "due"
     /// window 30 seconds early to absorb upload jitter on the Share side.
     private static let dueWindowAgeSeconds: TimeInterval = 270
+    /// Polling cadence while no new reading is due.
+    private static let regularPollSeconds: TimeInterval = 60
     /// Aggressive polling cadence used while inside the due window.
     private static let aggressivePollSeconds: TimeInterval = 15
 
@@ -66,11 +57,11 @@ final class GlucoseStore {
         }
     }
 
-    /// Pick the next poll interval: regular `pollMinutes` cadence normally,
+    /// Pick the next poll interval: once a minute normally,
     /// switching to a 15-second cadence once the latest reading is old enough
     /// that a new one is "due" from Dexcom.
     private func nextPollInterval() -> TimeInterval {
-        let defaultInterval = Double(pollMinutes) * 60
+        let defaultInterval = Self.regularPollSeconds
         guard let latest = readings.last else { return defaultInterval }
         let age = Date().timeIntervalSince(latest.date)
         return age >= Self.dueWindowAgeSeconds ? Self.aggressivePollSeconds : defaultInterval

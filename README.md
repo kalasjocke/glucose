@@ -51,9 +51,9 @@ removes the app.
    username and password.
 3. Click **Save & Connect**.
 
-The app polls for new readings every minute by default. You can change the
-interval in Settings. It stores the credentials in the macOS Keychain under the
-service `se.kalasjocke.glucose.dexcom`. To remove them:
+The app polls for new readings every minute. It stores the credentials in the
+macOS Keychain under the service `se.kalasjocke.glucose.dexcom`. To remove
+them:
 
 ```sh
 security delete-generic-password -s se.kalasjocke.glucose.dexcom

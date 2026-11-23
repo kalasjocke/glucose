@@ -46,23 +46,6 @@ struct SettingsView: View {
                     }
                 }
             }
-            Section("Updates") {
-                Picker("Poll interval", selection: $bindableStore.pollMinutes) {
-                    Text("1 minute").tag(1)
-                    Text("5 minutes").tag(5)
-                    Text("10 minutes").tag(10)
-                }
-                if let last = store.lastFetch {
-                    LabeledContent("Last fetch") {
-                        Text(last, format: .dateTime.hour().minute().second())
-                    }
-                }
-                if let err = store.lastError {
-                    LabeledContent("Last error") {
-                        Text(err).foregroundStyle(.red)
-                    }
-                }
-            }
         }
         .formStyle(.grouped)
         .padding(16)
