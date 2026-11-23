@@ -5,7 +5,11 @@ import SwiftUI
 final class StatusBarController: NSObject {
     private let store: GlucoseStore
     private let statusItem: NSStatusItem
-    private let panel: PopoverPanel
+    private let settingsWindow: SettingsWindowController
+    private lazy var panel = PopoverPanel(
+        contentSize: NSSize(width: 360, height: 280),
+        content: AnyView(PopoverView(openSettings: { [weak self] in self?.openSettings() }).environment(store))
+    )
     private var outsideClickMonitor: Any?
     private var keyDownMonitor: Any?
     private var staleRefreshTimer: Timer?
@@ -13,10 +17,7 @@ final class StatusBarController: NSObject {
     init(store: GlucoseStore) {
         self.store = store
         self.statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        self.panel = PopoverPanel(
-            contentSize: NSSize(width: 360, height: 280),
-            content: AnyView(PopoverView().environment(store))
-        )
+        self.settingsWindow = SettingsWindowController(store: store)
         super.init()
 
         configureStatusItem()
@@ -241,12 +242,9 @@ final class StatusBarController: NSObject {
     }
 
     @objc private func openSettings() {
-        NSApp.activate(ignoringOtherApps: true)
-        if #available(macOS 14.0, *) {
-            NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
-        } else {
-            NSApp.sendAction(Selector(("showPreferencesWindow:")), to: nil, from: nil)
-        }
+        // The panel floats above normal windows and would cover the settings.
+        closePanel()
+        settingsWindow.show()
     }
 
     @objc private func quitApp() {

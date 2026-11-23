@@ -2,6 +2,7 @@ import SwiftUI
 import AppKit
 
 struct PopoverView: View {
+    let openSettings: () -> Void
     @Environment(GlucoseStore.self) private var store
     @State private var range: TimeRange = .h24
     // A reference box rather than a plain `@State` value: a cursor move must
@@ -137,15 +138,7 @@ struct PopoverView: View {
             Text("Sign in to Dexcom Share")
                 .font(.headline)
                 .foregroundStyle(.primary)
-            Text("Right-click the menu bar value and choose Settings to enter credentials.")
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 20)
-            Button("Open Settings…") {
-                NSApp.activate(ignoringOtherApps: true)
-                NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
-            }
+            Button("Open Settings…", action: openSettings)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }

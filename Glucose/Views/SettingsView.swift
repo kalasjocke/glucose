@@ -49,7 +49,9 @@ struct SettingsView: View {
         }
         .formStyle(.grouped)
         .padding(16)
-        .frame(width: 480, height: 380)
+        // Sized so the margin below the section matches the sides. The Sign
+        // out row adds 45 points.
+        .frame(width: 480, height: store.hasCredentials ? 301 : 256)
         .onAppear {
             account = store.accountName
         }
