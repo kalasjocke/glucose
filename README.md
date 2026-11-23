@@ -29,16 +29,17 @@ icon.
 To keep Glucose running and start it at login:
 
 ```sh
-make cert
 make install
 ```
 
-`make cert` creates a self-signed code signing certificate named `glucose` in
-the login keychain, and does nothing when it exists. Signing every build with
-it keeps Glucose's access to its Keychain item, so macOS asks for the password
-only once instead of after every rebuild.
+The project signs with the development team `BWHF2V8Q88`. To build it with
+your own Apple ID, sign in under Xcode, Settings, Accounts and set
+`DEVELOPMENT_TEAM` in `Glucose.xcodeproj` to your team ID. A free Personal Team
+works. The build creates the Apple Development certificate if it's missing.
+macOS ties the Keychain item to the team ID, so it asks for the password once
+instead of after every rebuild.
 
-`make install` builds a Release copy, signs it, installs it to
+`make install` builds a Release copy, installs it to
 `~/Applications/Glucose.app` and starts it with the launchd agent
 `~/Library/LaunchAgents/local.glucose.plist`. It quits any copy started with
 `make run`. Run it again to update. `make uninstall` stops the agent and
